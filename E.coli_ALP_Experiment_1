@@ -1,0 +1,40 @@
+library(tidyverse)
+
+data <- read.csv("/Users/sabrinaelkassas/Downloads/R_Ecoli_ALP.csv")
+# Calculate means and standard deviations
+summary_data <- data %>%
+  group_by(ALP_Concentration, IncubationTime) %>%
+  summarise(
+    MeanPercentActive = mean(PercentActive, na.rm = TRUE),
+    SD = sd(PercentActive, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+#read the incubation time column as a factor
+summary_data$IncubationTime <- factor(summary_data$IncubationTime)
+
+# Plot
+ggplot(summary_data,
+       aes(x = ALP_Concentration,
+           y = MeanPercentActive,
+           color = IncubationTime,
+           group = IncubationTime)) +
+
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+
+  geom_errorbar(aes(ymin = MeanPercentActive - SD,
+                    ymax = MeanPercentActive + SD),
+                width = 0.05) +
+
+  labs(
+    x = "ALP Concentration (µM)",
+    y = "Average Percent Active",
+    color = "Incubation Time"
+  ) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    legend.position = "right"
+  )
